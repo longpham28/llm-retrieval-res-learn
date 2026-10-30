@@ -1,0 +1,222 @@
+[runtime]
+seed = 42
+work_dir = "./work"
+device = "cpu"
+smoke = false
+
+[smoke]
+dev_queries = 20
+llms = 40
+discovery_queries = 200
+new_llm_fraction = 0.2
+
+[data]
+seed = 42
+folds = 5
+discovery_train_ratio = 0.9
+near_duplicate_threshold = 0.9
+new_llms = 226
+arrow_batch_size = 32768
+expected_dev_queries = 342
+expected_llms = 1131
+expected_discovery_queries = 14920
+expected_overlap_ids = 10
+expected_fold_sizes = [69, 69, 68, 68, 68]
+
+[data.sources.discovery_data_1]
+url = ""
+drive_id = "11haneITYfbZeDQ_Jwc_nIwJC5IfhbOJ4"
+filename = "llm_discovery_data_1.json"
+sha256 = "b3487ea5ccd5946d2106fa15b82c7ed2bf695799b811805bae8e7d914ce2c92b"
+
+[data.sources.discovery_data_2]
+url = ""
+drive_id = "1fMJ4hvIdsYwbtuuSm8wBX91SBQw32gS3"
+filename = "llm_discovery_data_2.json"
+sha256 = "551421dfb8d982b4ba3b77c77e3433ad0cc5d4f0e7e8886445cedf53202d53ba"
+
+[data.sources.dev_data]
+url = ""
+drive_id = "1Ffm4_d495b6ebd3K8pBD2xzBB2IGfvK8"
+filename = "llm_dev_data.tsv"
+sha256 = "6db3ccba0285ea9eaa1f48ec196b765811738492543ec58e957737816d7e1605"
+
+[data.sources.dev_qrels]
+url = ""
+drive_id = "1vWiRi1f63IvDDpdmcl-C2VOtenoVkIaa"
+filename = "llm_dev_qrels.txt"
+sha256 = "4c4f95d9b65f6f22c3206ce41756ceb153029d4261ecaeefac840c85d3c02906"
+
+[download]
+verify = true
+from_dir = ""
+
+[embed]
+backend = "sentence-transformers"
+seed = 42
+chunk_size = 4096
+norm_tolerance = 0.001
+local_files_only = true
+hash_dimension = 64
+cpu_threads = 8
+
+[embed.bge]
+model = "BAAI/bge-large-en"
+revision = "abe7d9d814b775ca171121fb03f394dc42974275"
+max_seq_length = 512
+pooling = "cls"
+batch_size = 64
+dimension = 1024
+query_prefix = "Represent this sentence for searching relevant passages: "
+
+[embed.mpnet]
+model = "sentence-transformers/all-mpnet-base-v2"
+revision = "e8c3b32edf5434bc2275fc9bab85f82640a19130"
+max_seq_length = 384
+pooling = "mean"
+batch_size = 32
+dimension = 768
+query_prefix = ""
+
+[metrics]
+k = 10
+tie_seed = 2027
+bootstrap_seed = 42
+bootstrap_resamples = 10000
+confidence = 0.95
+
+[baselines.random]
+seeds = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+
+[baselines.knn]
+k_values = [5, 10, 40]
+
+[baselines.response_match]
+j_values = [10, 20, 50, 100, 200]
+
+[embed."bge-v1.5"]
+model = "BAAI/bge-large-en-v1.5"
+revision = "d4aa6901d3a41ba39fb536a557fa166f842b0e09"
+max_seq_length = 512
+pooling = "cls"
+batch_size = 16
+chunk_size = 1024
+dimension = 1024
+query_prefix = ""
+
+[evidence]
+k_max = 10
+batch_size = 256
+no_result_text = "No result found"
+paraphrase_threshold = 0.9
+
+[model]
+backbone = "meta-llama/Llama-3.2-1B-Instruct"
+revision = "9213176726f574b556790deb65791e0c5aa438b6"
+local_files_only = true
+hidden_size = 2048
+vector_dimension = 1024
+gradient_checkpointing = false
+token_base_text = "llm"
+token_noise_std = 0.0025
+projection_sample_size = 4096
+head_chunk_size = 128
+
+[stage1]
+epochs = 2
+pairs_per_update = 32
+token_budget = 8192
+learning_rate = 0.001
+weight_decay = 0.0
+betas = [0.9, 0.999]
+eps = 0.00000001
+warmup_fraction = 0.03
+max_grad_norm = 1.0
+max_query_tokens = 128
+max_response_tokens = 256
+checkpoint_segments = 10
+
+[stage1.smoke]
+llms_per_pool = 40
+pairs_per_llm = 16
+max_steps = 2
+hidden_size = 64
+layers = 2
+attention_heads = 4
+intermediate_size = 128
+vocab_size = 128
+max_positions = 512
+
+[stage2]
+k = 5
+llm_slot = "token"
+no_stage1 = false
+lora_r = 16
+lora_alpha = 32
+lora_dropout = 0.05
+lora_target_modules = ["q_proj", "k_proj", "v_proj", "o_proj"]
+head_hidden_dim = 256
+head_dropout = 0.1
+gradient_checkpointing = true
+learning_rate = 0.00002
+weight_decay = 0.01
+projection_lr = 0.001
+projection_weight_decay = 0.0
+token_lr = 0.001
+token_weight_decay = 0.0
+affine_lr = 0.001
+affine_weight_decay = 0.0
+betas = [0.9, 0.999]
+eps = 0.00000001
+warmup_epochs = 1.0
+max_grad_norm = 1.0
+max_epochs = 10
+patience = 2
+micro_batch_size = 32
+eval_pairs_per_batch = 2048
+validation_k = 10
+
+[stage2.loss]
+temperature = 1.0
+sinkhorn_iterations = 50
+epsilon = 0.0000000001
+tolerance = 0.000001
+
+[stage2.smoke]
+train_queries = 2
+max_epochs = 2
+
+[stage2.initialization_environment]
+ATEN_CPU_CAPABILITY = "default"
+MKL_CBWR = "COMPATIBLE"
+MKL_NUM_THREADS = "1"
+OMP_NUM_THREADS = "1"
+OPENBLAS_NUM_THREADS = "1"
+CUDA_VISIBLE_DEVICES = ""
+
+[efficiency]
+n_values = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 1131]
+k = 5
+responses_per_llm = 2195
+discovery_queries = 14920
+block_llms = 64
+selection_batch_size = 8
+ranking_k = 10
+warmups = 1
+repeats = 5
+query = "What factors affect the speed of information retrieval?"
+
+[efficiency.smoke]
+n_values = [1, 2, 4]
+responses_per_llm = 8
+discovery_queries = 16
+block_llms = 2
+
+[cost]
+llms = ["llm_0484", "llm_0734", "llm_0891", "llm_0213", "llm_0007"]
+tokens_only = false
+checkpoint = "stage1/new-llm/k5_token/step_a/final_trainable.pt"
+k = 5
+
+[cost.smoke]
+llms = 3

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-ranking"
+version = "0.1.0"
+description = "Data preparation and result reproduction for the TREC 2025 Million LLMs track"
+requires-python = ">=3.12"
+dependencies = ["numpy", "pandas", "pyarrow", "scipy", "scikit-learn", "requests"]
+
+[project.optional-dependencies]
+embeddings = ["torch", "transformers", "sentence-transformers", "faiss-cpu"]
+training = ["torch", "transformers", "peft"]
+
+[project.scripts]
+llmrank = "llmrank.cli:main"
+
+[tool.setuptools]
+packages = ["llmrank", "llmrank.data", "llmrank.baselines", "llmrank.configs"]
+package-dir = {"llmrank.configs" = "configs"}
+
+[tool.setuptools.package-data]
+"llmrank.configs" = ["default.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider -p no:rerunfailures --basetemp=work/test-tmp"
