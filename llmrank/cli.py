@@ -43,6 +43,7 @@ def parser(common):
     evaluation.add_argument("--setting", choices=("all-llm", "new-llm"), required=True)
     evaluation.add_argument("--reference")
     efficiency = commands.add_parser("efficiency", parents=[common])
+    efficiency.add_argument("--pools", choices=("real", "synthetic"))
     efficiency.add_argument("--n-values", type=int, nargs="+")
     cost = commands.add_parser("cost", parents=[common])
     cost.add_argument("--llms", nargs="+")
@@ -98,6 +99,8 @@ def main(argv=None):
             evaluate(cfg, args.setting, args.reference)
         elif args.command == "efficiency":
             from .efficiency import efficiency
+            if args.pools is not None:
+                cfg["efficiency"]["pools"] = args.pools
             if args.n_values is not None:
                 cfg["efficiency"]["n_values"] = args.n_values
             efficiency(cfg)

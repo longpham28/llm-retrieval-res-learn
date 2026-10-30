@@ -119,21 +119,22 @@ def test_single_token_step_b_frozen_and_other_tokens_unchanged(tmp_path):
 
 def test_efficiency_cli_smoke_outputs_and_overrides(tmp_path):
     root = tmp_path / "work"
-    assert main(["efficiency", "--smoke", "--device", "cpu", "--work-dir", str(root), "--seed", "7",
+    assert main(["efficiency", "--pools", "synthetic", "--smoke", "--device", "cpu", "--work-dir", str(root), "--seed", "7",
                  "--set", "embed.cpu_threads=1"]) == 0
     directory = root / "efficiency"
     summary = read_json(directory / "summary.json")
-    assert set(summary) == {"device", "torch_version", "cuda_version", "settings"}
+    assert set(summary) == {"device", "torch_version", "cuda_version", "settings", "mode"}
+    assert summary["mode"] == "synthetic"
     assert summary["settings"]["n_values"] == [1, 2, 4]
     frame = pd.read_csv(directory / "timings.csv")
     assert len(frame) == 15 and set(frame.N) == {1, 2, 4}
     assert all(len(json.loads(runs)) == 5 for runs in frame.runs_seconds)
     assert (frame.median_seconds > 0).all() and (directory / "effective_config.toml").exists()
-    assert main(["efficiency", "--smoke", "--device", "cpu", "--work-dir", str(root),
+    assert main(["efficiency", "--pools", "synthetic", "--smoke", "--device", "cpu", "--work-dir", str(root),
                  "--n-values", "2", "--set", "embed.cpu_threads=1"]) == 0
     assert set(pd.read_csv(directory / "timings.csv").N) == {2}
     assert set(frame.batch_size) == {2048}
-    assert main(["efficiency", "--smoke", "--work-dir", str(root), "--set", "efficiency.n_values=[3, 5]",
+    assert main(["efficiency", "--pools", "synthetic", "--smoke", "--work-dir", str(root), "--set", "efficiency.n_values=[3, 5]",
                  "--set", "embed.cpu_threads=1"]) == 0
     assert set(pd.read_csv(directory / "timings.csv").N) == {3, 5}
 

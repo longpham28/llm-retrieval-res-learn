@@ -27,7 +27,7 @@ class HashEncoder:
         return np.asarray(vectors, dtype=np.float32)
 
 
-def load_encoder(cfg, kind):
+def load_encoder(cfg, kind, *, preserve_precision=False):
     settings = cfg["embed"]
     from .training import setup_runtime
 
@@ -37,7 +37,8 @@ def load_encoder(cfg, kind):
     import torch
     from sentence_transformers import SentenceTransformer
 
-    setup_runtime(settings["seed"], threads=settings["cpu_threads"], seed_host=False)
+    setup_runtime(settings["seed"], threads=settings["cpu_threads"], seed_host=False,
+                  preserve_precision=preserve_precision)
     model = settings[kind]
     encoder = SentenceTransformer(model["model"], revision=model["revision"],
                                   local_files_only=settings["local_files_only"],

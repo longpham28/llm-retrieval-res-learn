@@ -195,6 +195,10 @@ OPENBLAS_NUM_THREADS = "1"
 CUDA_VISIBLE_DEVICES = ""
 
 [efficiency]
+pools = "real"
+fold = 0
+warmup_queries = 10
+timed_queries = 100
 n_values = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 1131]
 k = 5
 responses_per_llm = 2195

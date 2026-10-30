@@ -41,9 +41,10 @@ def measure_pipeline(stages, device, warmups, repeats):
                     "runs_seconds": [row[stage] for row in runs]} for stage in runs[0]}
 
 
-def setup(cfg):
+def setup(cfg, *, preserve_precision=False):
     cfg = deepcopy(cfg)
-    setup_runtime(cfg["runtime"]["seed"], device=cfg["runtime"]["device"], threads=cfg["embed"]["cpu_threads"])
+    setup_runtime(cfg["runtime"]["seed"], device=cfg["runtime"]["device"],
+                  threads=cfg["embed"]["cpu_threads"], preserve_precision=preserve_precision)
     if cfg["runtime"]["smoke"]:
         apply_smoke(cfg, benchmark=True)
     return cfg

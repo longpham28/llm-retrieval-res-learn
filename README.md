@@ -79,6 +79,8 @@ llmrank cost --llms llm_0484 llm_0734 llm_0891 llm_0213 llm_0007   # per-LLM enc
 Efficiency measures N = 1, 2, 4, ..., 1024, 1131 (override with `--n-values`),
 writing `timings.csv` and `summary.json` to `work/efficiency/`.
 Cost writes `per_llm.csv`, `timings.csv`, and `summary.json` to `work/cost/`.
+Real mode (default) times the trained fold-0 all-LLM k=5 model with all real response pools on the GPU and 10 warm-up + 100 timed dev queries.
+`--pools synthetic` uses random response vectors and a randomly initialized model of the same architecture; it needs no trained run.
 These five LLMs are those at the minimum, 25th percentile, median, 75th percentile
 and maximum number of Stage 1 targets, as reported in the paper.
 

@@ -5,7 +5,7 @@ import random
 import numpy as np
 
 
-def setup_runtime(seed=None, *, device="cpu", threads=None, seed_host=True):
+def setup_runtime(seed=None, *, device="cpu", threads=None, seed_host=True, preserve_precision=False):
     if seed is not None and seed_host:
         random.seed(seed)
         np.random.seed(seed)
@@ -19,8 +19,9 @@ def setup_runtime(seed=None, *, device="cpu", threads=None, seed_host=True):
             torch.cuda.manual_seed_all(seed)
     if threads is not None:
         torch.set_num_threads(threads)
-    torch.backends.cuda.matmul.allow_tf32 = False
-    torch.backends.cudnn.allow_tf32 = False
+    if not preserve_precision:
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
 
 
 def warmup_linear(optimizer, warmup, total):

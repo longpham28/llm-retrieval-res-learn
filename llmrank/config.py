@@ -54,6 +54,8 @@ def load_config(path=None, overrides=(), *, seed=None, work_dir=None, device=Non
             cfg["runtime"][key] = value
     apply_smoke(cfg)
     cfg["efficiency"] = deep_merge(cfg["efficiency"], supplied.get("efficiency", {}))
+    if cfg["efficiency"]["pools"] not in ("real", "synthetic"):
+        raise ValueError('efficiency.pools must be "real" or "synthetic"')
     return cfg
 
 
